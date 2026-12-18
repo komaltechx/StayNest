@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit a Student PG — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+  <main id="main-content" class="section-tight">
+    <div class="container">
+      <div id="portal-tabs-mount"></div>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Host Submission Pipeline</div>
+          <h1 class="section-title">List a Student Accommodation</h1>
+          <p class="section-sub">New submissions enter Pending status and appear publicly once approved by a StayNest moderator.</p>
+        </div>
+      </div>
+
+      <div id="add-prop-errors" class="alert alert-danger d-none" style="margin-bottom:20px;" role="alert" tabindex="-1">
+        <ul id="add-prop-errors-list" style="margin:0;padding-left:18px;"></ul>
+      </div>
+
+      <div class="details-grid">
+        <form id="add-prop-form" class="card card-pad" style="display:grid;gap:16px;" novalidate>
+          <div>
+            <label for="p-name" class="form-label">PG / Hostel Name *</label>
+            <input type="text" id="p-name" class="form-control" placeholder="e.g. Emerald Scholars Girls Hostel" required>
+          </div>
+
+          <div class="grid grid-2" style="gap:14px;">
+            <div>
+              <label for="p-city" class="form-label">City *</label>
+              <select id="p-city" class="form-select" required>
+                <option value="">Select City</option>
+                <option value="Lucknow">Lucknow</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Noida">Noida</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Pune">Pune</option>
+                <option value="Hyderabad">Hyderabad</option>
+              </select>
+            </div>
+            <div>
+              <label for="p-gender" class="form-label">Residency Category *</label>
+              <select id="p-gender" class="form-select" required>
+                <option value="">Select Category</option>
+                <option value="Female">Girls / Female</option>
+                <option value="Male">Boys / Male</option>
+                <option value="Unisex">Co-Living / Unisex</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="gap:14px;">
+            <div>
+              <label for="p-price" class="form-label">Monthly Rent (INR) *</label>
+              <input type="number" id="p-price" class="form-control" min="1000" step="100" placeholder="7800" required>
+            </div>
+            <div>
+              <label for="p-image" class="form-label">Showcase Photo Preset</label>
+              <select id="p-image" class="form-select">
+                <option value="images/properties/property-01-main.jpg">Modern Student Residency</option>
+                <option value="images/properties/property-04-main.jpg">Terrace View Co-Living</option>
+                <option value="images/properties/property-08-main.jpg">Boutique Girls Hostel</option>
+                <option value="images/properties/property-10-main.jpg">Minimalist Executive PG</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="p-address" class="form-label">Full Locality &amp; Campus Landmark *</label>
+            <input type="text" id="p-address" class="form-control" placeholder="e.g. Chinhat Tiraha, Near City College, Lucknow" required>
+          </div>
+
+          <div>
+            <span class="form-label">Included Student Facilities</span>
+            <div class="grid grid-2" style="gap:8px;margin-top:8px;" id="amenities-grid"></div>
+          </div>
+
+          <div>
+            <label for="p-desc" class="form-label">Detailed Description *</label>
+            <textarea id="p-desc" class="form-control" placeholder="Describe room sharing options, meal timings, study hall, and safety measures..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Submit for Moderator Review</button>
+        </form>
+
+        <!-- Live Preview Card -->
+        <aside>
+          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-muted);margin-bottom:10px;">Live Listing Preview</div>
+          <article class="pg-card">
+            <div class="pg-card-media">
+              <img id="prev-img" src="images/properties/property-01-main.jpg" alt="Listing preview">
+              <div class="pg-badge-row">
+                <span class="badge badge-warn">Pending Verification</span>
+              </div>
+            </div>
+            <div class="pg-card-body">
+              <div class="pg-meta-top">
+                <span id="prev-city">City</span>
+                <span class="badge badge-teal" id="prev-gender">Category</span>
+              </div>
+              <h3 class="pg-title" id="prev-name">Your PG Title</h3>
+              <p class="pg-address" id="prev-address">Locality &amp; landmark will appear here</p>
+              <div class="pg-card-footer">
+                <div class="pg-price">&#8377;<span id="prev-price">0</span> <small>/mo</small></div>
+                <span class="badge badge-neutral">Preview</span>
+              </div>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!StayNestStore.getCurrentUser()) {
+        window.location.href = 'login.html?redirect=add-property.html';
+        return;
+      }
+      StayNestUI.renderNavbar('add-property.html');
+      StayNestUI.renderPortalTabs('add-property.html');
+      StayNestUI.renderFooter();
+
+      const amGrid = document.getElementById('amenities-grid');
+      amGrid.innerHTML = StayNestStore.getAmenities().map((am) => `
+        <label class="pg-amenity-tag" style="padding:9px 12px;border-radius:10px;cursor:pointer;justify-content:space-between;">
+          <span class="flex gap-2" style="align-items:center;">${StayNestIcons.svg(am.icon, 15)} ${StayNestUI.escapeHtml(am.name)}</span>
+          <input type="checkbox" name="amenity" value="${am.id}">
+        </label>`).join('');
+
+      const pName = document.getElementById('p-name');
+      const pCity = document.getElementById('p-city');
+      const pGender = document.getElementById('p-gender');
+      const pPrice = document.getElementById('p-price');
+      const pAddress = document.getElementById('p-address');
+      const pImage = document.getElementById('p-image');
+
+      function updatePreview() {
+        document.getElementById('prev-name').textContent = pName.value.trim() || 'Your PG Title';
+        document.getElementById('prev-city').textContent = pCity.value || 'City';
+        document.getElementById('prev-gender').textContent = pGender.value ? `${pGender.value} PG` : 'Category';
+        document.getElementById('prev-price').textContent = StayNestUI.formatCurrency(pPrice.value || 0);
+        document.getElementById('prev-address').textContent = pAddress.value.trim() || 'Locality & landmark will appear here';
+        document.getElementById('prev-img').src = pImage.value;
+      }
+      [pName, pCity, pGender, pPrice, pAddress, pImage].forEach((el) => el.addEventListener('input', updatePreview));
+
+      document.getElementById('add-prop-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amenityIds = Array.from(document.querySelectorAll('input[name="amenity"]:checked')).map((c) => Number(c.value));
+        const res = StayNestStore.addProperty({
+          name: pName.value,
+          city: pCity.value,
+          gender: pGender.value,
+          price: pPrice.value,
+          address: pAddress.value,
+          image: pImage.value,
+          description: document.getElementById('p-desc').value,
+          amenityIds
+        });
+        if (!res.success) {
+          const box = document.getElementById('add-prop-errors');
+          document.getElementById('add-prop-errors-list').innerHTML = res.errors.map((err) => `<li>${StayNestUI.escapeHtml(err)}</li>`).join('');
+          box.classList.remove('d-none');
+          box.focus();
+          return;
+        }
+        window.location.href = 'my-properties.html?submitted=1';
+      });
+    });
+  </script>
+</body>
+</html>

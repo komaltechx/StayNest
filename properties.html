@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Verified Student PGs — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <main id="main-content" class="section-tight">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Live Discovery Directory</div>
+          <h1 class="section-title">Find Your Ideal Student Stay</h1>
+          <p class="section-sub">Filter approved PGs by city, monthly rent ceiling, residency policy, amenity, and sort order.</p>
+        </div>
+        <div class="flex gap-2 flex-wrap" style="align-items:center;">
+          <span class="badge badge-teal" id="results-count-pill">0 Stays Found</span>
+          <button type="button" class="btn btn-outline btn-sm active" id="view-grid-btn">Grid View</button>
+          <button type="button" class="btn btn-outline btn-sm" id="view-table-btn">Table View</button>
+        </div>
+      </div>
+
+      <div class="directory-layout">
+        <!-- Sticky Filter Sidebar -->
+        <aside class="filter-sidebar" aria-label="Property Filters">
+          <div class="flex-between" style="margin-bottom:16px;">
+            <h2 style="font-size:1.1rem;margin:0;">Refine Results</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="reset-filters-btn">Reset All</button>
+          </div>
+
+          <form id="directory-filter-form">
+            <div class="filter-group">
+              <label for="f-search" class="group-label">Keyword / Locality</label>
+              <input type="search" id="f-search" class="form-control" placeholder="e.g. Koramangala, Nest, Metro">
+            </div>
+
+            <div class="filter-group">
+              <label for="f-city" class="group-label">University City</label>
+              <select id="f-city" class="form-select">
+                <option value="">All Cities</option>
+                <option value="Lucknow">Lucknow</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Noida">Noida</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Pune">Pune</option>
+                <option value="Hyderabad">Hyderabad</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <div class="flex-between" style="margin-bottom:6px;">
+                <label for="f-budget" class="group-label" style="margin:0;">Max Budget</label>
+                <span class="font-mono text-teal" style="font-size:13px;font-weight:700;" id="budget-readout">Any</span>
+              </div>
+              <input type="range" id="f-budget" min="6000" max="15000" step="500" value="15000" style="width:100%;accent-color:var(--brand-teal);">
+              <div class="flex-between text-muted" style="font-size:11px;margin-top:4px;">
+                <span>&#8377;6,000</span>
+                <span>&#8377;15,000 (All)</span>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label for="f-gender" class="group-label">Residency Policy</label>
+              <select id="f-gender" class="form-select">
+                <option value="">All (Girls / Boys / Unisex)</option>
+                <option value="Female">Female / Girls Only</option>
+                <option value="Male">Male / Boys Only</option>
+                <option value="Unisex">Co-Living / Unisex</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="f-amenity" class="group-label">Must-Have Amenity</label>
+              <select id="f-amenity" class="form-select">
+                <option value="">Any Amenity</option>
+              </select>
+            </div>
+
+            <div class="filter-group" style="margin-bottom:0;">
+              <label for="f-sort" class="group-label">Sort Order</label>
+              <select id="f-sort" class="form-select">
+                <option value="rating_desc">Highest Rated First</option>
+                <option value="price_asc">Rent: Low to High</option>
+                <option value="price_desc">Rent: High to Low</option>
+              </select>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Results Container -->
+        <div>
+          <div id="active-filter-chips" class="chip-row" style="margin-top:0;margin-bottom:18px;"></div>
+          <div id="properties-results-mount"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StayNestUI.renderNavbar('properties.html');
+      StayNestUI.renderFooter();
+
+      const params = StayNestUI.getQueryParams();
+      if (params.get('registered') === '1') {
+        StayNestUI.showToast('Welcome to StayNest! Your student account is ready.');
+      }
+
+      const fSearch = document.getElementById('f-search');
+      const fCity = document.getElementById('f-city');
+      const fBudget = document.getElementById('f-budget');
+      const fGender = document.getElementById('f-gender');
+      const fAmenity = document.getElementById('f-amenity');
+      const fSort = document.getElementById('f-sort');
+      const budgetReadout = document.getElementById('budget-readout');
+
+      StayNestStore.getAmenities().forEach((a) => {
+        const opt = document.createElement('option');
+        opt.value = String(a.id);
+        opt.textContent = a.name;
+        fAmenity.appendChild(opt);
+      });
+
+      if (params.get('city')) fCity.value = params.get('city');
+      if (params.get('gender')) fGender.value = params.get('gender');
+      if (params.get('budget')) fBudget.value = Math.min(15000, Math.max(6000, Number(params.get('budget')) || 15000));
+
+      let viewMode = 'grid';
+
+      function syncBudgetLabel() {
+        const v = Number(fBudget.value);
+        budgetReadout.textContent = v >= 15000 ? 'Any Budget' : `Up to ₹${StayNestUI.formatCurrency(v)}`;
+      }
+
+      function renderDirectory(updateUrl = true) {
+        syncBudgetLabel();
+        const city = fCity.value;
+        const budgetVal = Number(fBudget.value);
+        const budget = budgetVal >= 15000 ? '' : String(budgetVal);
+        const gender = fGender.value;
+        const amenityId = fAmenity.value;
+        const search = fSearch.value.trim();
+        const sort = fSort.value;
+
+        const list = StayNestStore.getProperties({
+          status: 'approved',
+          city,
+          budget,
+          gender,
+          amenityId,
+          search,
+          sort
+        });
+
+        document.getElementById('results-count-pill').textContent = `${list.length} ${list.length === 1 ? 'Stay' : 'Stays'} Found`;
+
+        // Active Chips
+        const chips = [];
+        if (city) chips.push(`<span class="badge badge-teal">City: ${StayNestUI.escapeHtml(city)}</span>`);
+        if (budget) chips.push(`<span class="badge badge-coral">Max: &#8377;${StayNestUI.formatCurrency(budget)}</span>`);
+        if (gender) chips.push(`<span class="badge badge-neutral">${StayNestUI.escapeHtml(gender)} PG</span>`);
+        if (search) chips.push(`<span class="badge badge-neutral">Query: "${StayNestUI.escapeHtml(search)}"</span>`);
+        document.getElementById('active-filter-chips').innerHTML = chips.join('');
+
+        if (updateUrl) {
+          const next = new URLSearchParams();
+          if (city) next.set('city', city);
+          if (budget) next.set('budget', budget);
+          if (gender) next.set('gender', gender);
+          const qs = next.toString();
+          window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''));
+        }
+
+        const mount = document.getElementById('properties-results-mount');
+        if (!list.length) {
+          mount.innerHTML = `
+            <div class="card card-pad" style="text-align:center;padding:48px 24px;">
+              <h2 style="margin-bottom:8px;">No Matching Accommodations</h2>
+              <p class="text-muted" style="margin-bottom:20px;">Try raising the monthly budget slider or clearing one of your active filters.</p>
+              <button type="button" class="btn btn-primary" id="empty-reset-btn">Show All Verified PGs</button>
+            </div>`;
+          document.getElementById('empty-reset-btn').onclick = resetAll;
+          return;
+        }
+
+        if (viewMode === 'table') {
+          mount.innerHTML = `
+            <div class="card table-wrap">
+              <table class="sn-table">
+                <thead>
+                  <tr>
+                    <th>PG Name</th>
+                    <th>City</th>
+                    <th>Type</th>
+                    <th>Rating</th>
+                    <th>Rent / Mo</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map((p) => `
+                    <tr>
+                      <td>
+                        <strong><a href="property-details.html?id=${p.id}">${StayNestUI.escapeHtml(p.name)}</a></strong>
+                        <div class="text-muted" style="font-size:12px;">${StayNestUI.escapeHtml(p.address)}</div>
+                      </td>
+                      <td>${StayNestUI.escapeHtml(p.city)}</td>
+                      <td><span class="badge badge-teal">${StayNestUI.escapeHtml(p.gender)}</span></td>
+                      <td>${p.rating ? p.rating.toFixed(1) : 'New'}</td>
+                      <td class="font-mono"><strong>&#8377;${StayNestUI.formatCurrency(p.price)}</strong></td>
+                      <td><a href="property-details.html?id=${p.id}" class="btn btn-primary btn-sm">Inspect</a></td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>`;
+        } else {
+          mount.innerHTML = `<div class="grid grid-2">${list.map((p) => StayNestUI.renderPropertyCard(p)).join('')}</div>`;
+        }
+      }
+
+      function resetAll() {
+        fSearch.value = '';
+        fCity.value = '';
+        fBudget.value = '15000';
+        fGender.value = '';
+        fAmenity.value = '';
+        fSort.value = 'rating_desc';
+        renderDirectory(true);
+      }
+
+      [fCity, fGender, fAmenity, fSort].forEach((el) => el.addEventListener('change', () => renderDirectory(true)));
+      fBudget.addEventListener('input', () => renderDirectory(true));
+      fSearch.addEventListener('input', () => renderDirectory(false));
+      document.getElementById('reset-filters-btn').addEventListener('click', resetAll);
+
+      document.getElementById('view-grid-btn').addEventListener('click', () => {
+        viewMode = 'grid';
+        document.getElementById('view-grid-btn').classList.add('btn-primary');
+        document.getElementById('view-table-btn').classList.remove('btn-primary');
+        renderDirectory(false);
+      });
+      document.getElementById('view-table-btn').addEventListener('click', () => {
+        viewMode = 'table';
+        document.getElementById('view-table-btn').classList.add('btn-primary');
+        document.getElementById('view-grid-btn').classList.remove('btn-primary');
+        renderDirectory(false);
+      });
+
+      document.getElementById('view-grid-btn').classList.add('btn-primary');
+      renderDirectory(false);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Student Account — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <main id="main-content" class="auth-split">
+    <aside class="auth-aside">
+      <div>
+        <span class="badge badge-teal" style="margin-bottom:18px;">Free Student Membership</span>
+        <h2 style="color:#fff;font-size:2.3rem;margin-bottom:14px;">Join Verified Student Housing</h2>
+        <p style="color:#CBD5E1;max-width:42ch;">
+          Create your student profile once to bookmark favorite PGs, compare amenities side-by-side, schedule zero-brokerage room visits, or submit a verified hostel listing.
+        </p>
+      </div>
+      <ul style="color:#E2E8F0;font-size:14px;display:grid;gap:10px;padding-left:18px;margin:0;">
+        <li>Instant shortlist sync across cards &amp; detail pages</li>
+        <li>Track PG approval status from Pending to Live</li>
+        <li>100% browser-portable persistence (no server setup needed)</li>
+      </ul>
+    </aside>
+
+    <section class="auth-panel">
+      <div class="auth-card card card-pad">
+        <img src="images/logo/icon.svg" alt="StayNest" width="56" height="56" style="border-radius:14px;margin-bottom:14px;box-shadow:var(--shadow-sm);">
+        <h1 style="font-size:1.7rem;margin-bottom:6px;">Create Student Account</h1>
+        <p class="text-muted" style="font-size:14px;margin-top:0;margin-bottom:20px;">
+          Already registered? <a href="login.html" style="font-weight:700;">Sign in here</a>
+        </p>
+
+        <div id="signup-errors" class="alert alert-danger d-none" style="margin-bottom:16px;" role="alert" tabindex="-1">
+          <ul id="signup-errors-list" style="margin:0;padding-left:18px;"></ul>
+        </div>
+
+        <form id="signup-form" style="display:grid;gap:14px;" novalidate>
+          <div>
+            <label for="su-name" class="form-label">Full Name</label>
+            <input type="text" id="su-name" class="form-control" autocomplete="name" placeholder="e.g. Komal Sharma" required>
+          </div>
+          <div>
+            <label for="su-email" class="form-label">Email Address</label>
+            <input type="email" id="su-email" class="form-control" autocomplete="email" placeholder="name@college.edu.in" required>
+          </div>
+          <div>
+            <label for="su-phone" class="form-label">10-Digit Mobile Number</label>
+            <input type="tel" id="su-phone" class="form-control" autocomplete="tel" placeholder="9876501234" required>
+          </div>
+          <div>
+            <label for="su-password" class="form-label">Password</label>
+            <input type="password" id="su-password" class="form-control" autocomplete="new-password" placeholder="At least 6 characters" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Free Account</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StayNestUI.renderNavbar('signup.html');
+      StayNestUI.renderFooter();
+
+      if (StayNestStore.isLoggedIn()) {
+        window.location.href = 'profile.html';
+        return;
+      }
+
+      document.getElementById('signup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = StayNestStore.signup({
+          name: document.getElementById('su-name').value,
+          email: document.getElementById('su-email').value,
+          phone: document.getElementById('su-phone').value,
+          password: document.getElementById('su-password').value
+        });
+        if (!res.success) {
+          const box = document.getElementById('signup-errors');
+          document.getElementById('signup-errors-list').innerHTML = res.errors.map((err) => `<li>${StayNestUI.escapeHtml(err)}</li>`).join('');
+          box.classList.remove('d-none');
+          box.focus();
+          return;
+        }
+        window.location.href = 'properties.html?registered=1';
+      });
+    });
+  </script>
+</body>
+</html>

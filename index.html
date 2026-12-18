@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayNest Campus Living — Verified Student PG &amp; Hostel Finder</title>
+  <meta name="description" content="Zero-brokerage student PG, hostel, and co-living discovery across Lucknow, Delhi, Noida, Bangalore, Pune, and Hyderabad.">
+  <meta name="author" content="Komal Sharma">
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Zero-Brokerage Campus Housing</div>
+          <h1 class="hero-title">Verified Student Stays, <span>Curated For Study</span></h1>
+          <p class="hero-lead">
+            Compare audited PG rooms, three-time meal plans, transparent per-bed rent, and real room galleries across 6 Indian university corridors—without broker fees.
+          </p>
+
+          <form action="properties.html" method="GET" class="hero-search-bar" aria-label="Quick PG Search">
+            <div class="search-field">
+              <label for="hero-city">Location</label>
+              <select name="city" id="hero-city">
+                <option value="">All 6 Cities</option>
+                <option value="Lucknow">Lucknow</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Noida">Noida</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Pune">Pune</option>
+                <option value="Hyderabad">Hyderabad</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="hero-gender">Residency Type</label>
+              <select name="gender" id="hero-gender">
+                <option value="">Any Category</option>
+                <option value="Female">Girls PG</option>
+                <option value="Male">Boys PG</option>
+                <option value="Unisex">Co-Living / Unisex</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" id="hero-search-submit">Find Stays</button>
+          </form>
+
+          <div class="chip-row" aria-label="Popular quick filters">
+            <a href="properties.html?city=Lucknow" class="chip">Lucknow Campus</a>
+            <a href="properties.html?gender=Female" class="chip">Girls PGs</a>
+            <a href="properties.html?budget=8000" class="chip">Under &#8377;8,000/mo</a>
+            <a href="properties.html?city=Bangalore" class="chip">Bangalore Tech Hubs</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-photo-frame">
+            <img src="images/hero/hero-komal.jpg" alt="Bright student accommodation room with study desk">
+          </div>
+          <div class="hero-float-stat">
+            <div class="hero-float-icon" id="hero-stat-icon"></div>
+            <div>
+              <div style="font-weight:800;font-size:1.1rem;" id="hero-live-count">16 Verified PGs</div>
+              <div class="text-muted" style="font-size:12.5px;">Admin-checked before publishing</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Rated Featured Stays -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Highest Student Ratings</div>
+            <h2 class="section-title">Featured Campus Accommodations</h2>
+            <p class="section-sub">Top-rated verified PGs sorted by student review score. Select Compare on up to 3 stays.</p>
+          </div>
+          <a href="properties.html" class="btn btn-outline" id="browse-all-btn">Browse All Stays</a>
+        </div>
+        <div class="grid grid-3" id="featured-grid"></div>
+      </div>
+    </section>
+
+    <!-- Generative UI Interactive Rent & City Analytics -->
+    <section class="section-tight">
+      <div class="container">
+        <div class="insight-panel">
+          <div class="section-head" style="margin-bottom:20px;">
+            <div>
+              <div class="eyebrow">Live Rent Intelligence</div>
+              <h2 class="section-title" style="font-size:1.65rem;">Average Monthly PG Rent Across Student Cities</h2>
+              <p class="section-sub">Computed dynamically from verified accommodations currently live in our database.</p>
+            </div>
+            <div class="chip-row" style="margin-top:0;" id="city-quick-stats"></div>
+          </div>
+          <div class="chart-wrap" id="home-rent-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explore By City -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">6 Education Hubs</div>
+            <h2 class="section-title">Explore University Cities</h2>
+            <p class="section-sub">Tap any city card to inspect verified accommodations near local colleges and metro stations.</p>
+          </div>
+        </div>
+        <div class="grid grid-3" id="cities-bento-grid"></div>
+      </div>
+    </section>
+
+    <!-- How StayNest Works -->
+    <section class="section-tight" style="background:var(--bg-muted); border-block:1px solid var(--border-subtle);">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">3-Step Student Workflow</div>
+            <h2 class="section-title">From Search to Move-In</h2>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <article class="card">
+            <img src="images/steps/step-1-explore.jpg" alt="Student browsing PG rooms online" style="aspect-ratio:16/10;width:100%;object-fit:cover;">
+            <div class="card-pad">
+              <span class="badge badge-teal" style="margin-bottom:10px;">Step 01</span>
+              <h3 style="font-size:1.15rem;margin-bottom:6px;">Filter Transparently</h3>
+              <p class="text-muted" style="margin:0;font-size:14px;">Narrow stays by city, maximum monthly budget, residency category, and must-have amenities like Wi-Fi or meals.</p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="images/steps/step-2-compare.jpg" alt="Comparing student hostel facilities side by side" style="aspect-ratio:16/10;width:100%;object-fit:cover;">
+            <div class="card-pad">
+              <span class="badge badge-coral" style="margin-bottom:10px;">Step 02</span>
+              <h3 style="font-size:1.15rem;margin-bottom:6px;">Compare &amp; Shortlist</h3>
+              <p class="text-muted" style="margin:0;font-size:14px;">Inspect multi-angle bedroom, dining, and lounge photos, then compare up to three candidate stays side-by-side.</p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="images/steps/step-3-choose.jpg" alt="Student settling into verified accommodation" style="aspect-ratio:16/10;width:100%;object-fit:cover;">
+            <div class="card-pad">
+              <span class="badge badge-success" style="margin-bottom:10px;">Step 03</span>
+              <h3 style="font-size:1.15rem;margin-bottom:6px;">Book Visit With Confidence</h3>
+              <p class="text-muted" style="margin:0;font-size:14px;">Schedule a zero-brokerage room inspection directly with the verified host and move in with zero surprises.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Voices -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Student Feedback</div>
+            <h2 class="section-title">Trusted Across College Corridors</h2>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          <div class="card card-pad">
+            <p style="margin-top:0;">"Comparing Hazratganj and Gomti Nagar girls PGs with clear food and Wi-Fi tags saved me two days of roaming in Lucknow heat."</p>
+            <div class="flex gap-3" style="align-items:center;margin-top:16px;">
+              <img src="images/users/student-2.jpg" alt="Ananya Verma" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Ananya Verma</div>
+                <div class="text-muted" style="font-size:12px;">BCA Student, Lucknow</div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <p style="margin-top:0;">"The side-by-side rent and amenity comparison helped me pick a Sector 62 PG under 8,000 INR right next to my college shuttle stop."</p>
+            <div class="flex gap-3" style="align-items:center;margin-top:16px;">
+              <img src="images/users/student-3.jpg" alt="Rohan Kulkarni" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Rohan Kulkarni</div>
+                <div class="text-muted" style="font-size:12px;">B.Tech Student, Noida</div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <p style="margin-top:0;">"Admin moderation keeps fake posts off the directory. When I listed our student annex, it stayed Pending until verified."</p>
+            <div class="flex gap-3" style="align-items:center;margin-top:16px;">
+              <img src="images/users/student-4.jpg" alt="Sneha Nair" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">
+              <div>
+                <div style="font-weight:700;font-size:14px;">Sneha Nair</div>
+                <div class="text-muted" style="font-size:12px;">Design Intern, Bangalore</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StayNestUI.renderNavbar('index.html');
+      StayNestUI.renderFooter();
+
+      const params = StayNestUI.getQueryParams();
+      if (params.get('logged_out') === '1') {
+        StayNestUI.showToast('Signed out safely.', 'success');
+      }
+
+      document.getElementById('hero-stat-icon').innerHTML = StayNestIcons.svg('shield', 22);
+
+      const approved = StayNestStore.getProperties({ status: 'approved' });
+      document.getElementById('hero-live-count').textContent = `${approved.length} Verified PGs`;
+      document.getElementById('browse-all-btn').textContent = `Browse All ${approved.length} Stays`;
+
+      const featured = StayNestStore.getProperties({ status: 'approved', sort: 'rating_desc', limit: 3 });
+      document.getElementById('featured-grid').innerHTML = featured.map((p) => StayNestUI.renderPropertyCard(p)).join('');
+
+      // Render City Bento Grid
+      const counts = StayNestStore.getCityCounts();
+      const cities = (window.KOMAL_SEED_DATA && window.KOMAL_SEED_DATA.citiesMeta) || [];
+      document.getElementById('cities-bento-grid').innerHTML = cities.map((c) => {
+        const cnt = counts[c.name] || 0;
+        return `
+          <a href="properties.html?city=${encodeURIComponent(c.name)}" class="city-bento-card">
+            <img src="${StayNestUI.escapeHtml(c.image)}" alt="Student accommodation in ${StayNestUI.escapeHtml(c.name)}" loading="lazy">
+            <div class="city-bento-scrim">
+              <span class="badge badge-teal" style="margin-bottom:8px;">${cnt} ${cnt === 1 ? 'Stay' : 'Stays'}</span>
+              <h3>${StayNestUI.escapeHtml(c.name)}</h3>
+              <p>${StayNestUI.escapeHtml(c.localities)}</p>
+            </div>
+          </a>`;
+      }).join('');
+
+      // Render Generative SVG City Rent Chart
+      StayNestUI.renderCityRentChart('home-rent-chart');
+      const analytics = StayNestStore.getCityAnalytics();
+      const lowest = analytics.slice().sort((a, b) => a.minPrice - b.minPrice)[0];
+      if (lowest) {
+        document.getElementById('city-quick-stats').innerHTML = `
+          <span class="badge badge-teal">Lowest Start: &#8377;${StayNestUI.formatCurrency(lowest.minPrice)} (${lowest.city})</span>
+          <span class="badge badge-coral">0% Brokerage</span>`;
+      }
+    });
+  </script>
+</body>
+</html>

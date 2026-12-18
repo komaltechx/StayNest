@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+  <main id="main-content" class="section-tight">
+    <div class="container">
+      <div id="portal-tabs-mount"></div>
+      <div id="profile-root"></div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = StayNestStore.getCurrentUser();
+      if (!user) {
+        window.location.href = 'login.html?redirect=profile.html';
+        return;
+      }
+      StayNestUI.renderNavbar('profile.html');
+      StayNestUI.renderPortalTabs('profile.html');
+      StayNestUI.renderFooter();
+
+      function renderProfile() {
+        const myProps = StayNestStore.getProperties({ status: 'all', ownerId: user.id });
+        const shortlist = StayNestStore.getShortlistedProperties(user.id);
+        const visits = StayNestStore.getUserInquiries(user.id);
+
+        document.getElementById('profile-root').innerHTML = `
+          <div class="grid grid-3" style="margin-bottom:24px;">
+            <div class="card card-pad">
+              <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Submitted PGs</div>
+              <div class="font-mono text-teal" style="font-size:2rem;font-weight:800;margin-top:6px;">${myProps.length}</div>
+              <a href="my-properties.html" style="font-size:13px;font-weight:700;">Track status &rarr;</a>
+            </div>
+            <div class="card card-pad">
+              <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Saved Shortlist</div>
+              <div class="font-mono text-coral" style="font-size:2rem;font-weight:800;margin-top:6px;">${shortlist.length}</div>
+              <a href="interested.html" style="font-size:13px;font-weight:700;">Review shortlist &rarr;</a>
+            </div>
+            <div class="card card-pad">
+              <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Scheduled Visits</div>
+              <div class="font-mono" style="font-size:2rem;font-weight:800;margin-top:6px;">${visits.length}</div>
+              <span class="text-muted" style="font-size:13px;">Zero-brokerage room visits</span>
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="align-items:start;">
+            <section class="card card-pad">
+              <div class="flex-between" style="margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle);">
+                <div class="flex gap-3" style="align-items:center;">
+                  <span class="sn-avatar-dot" style="width:48px;height:48px;font-size:18px;">${StayNestUI.escapeHtml(user.name.charAt(0).toUpperCase())}</span>
+                  <div>
+                    <h1 style="font-size:1.35rem;margin:0;">${StayNestUI.escapeHtml(user.name)}</h1>
+                    <span class="badge badge-teal">${user.role === 'admin' ? 'Administrator' : 'Verified Student'}</span>
+                  </div>
+                </div>
+                <span class="text-muted" style="font-size:12.5px;">User #${user.id}</span>
+              </div>
+
+              <div style="display:grid;gap:12px;font-size:14.5px;">
+                <div class="flex-between">
+                  <span class="text-muted">Email</span>
+                  <strong>${StayNestUI.escapeHtml(user.email)}</strong>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">Mobile</span>
+                  <strong class="font-mono">+91 ${StayNestUI.escapeHtml(user.phone)}</strong>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">Member Since</span>
+                  <strong>${StayNestUI.formatDate(user.created_at)}</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="card card-pad">
+              <h2 style="font-size:1.2rem;margin-bottom:12px;">Scheduled Room Inspections</h2>
+              ${visits.length ? `
+                <div style="display:grid;gap:10px;">
+                  ${visits.map((v) => `
+                    <div style="padding:12px 14px;border-radius:12px;background:var(--bg-canvas);border:1px solid var(--border-subtle);" class="flex-between">
+                      <div>
+                        <strong>${StayNestUI.escapeHtml(v.property_name)}</strong>
+                        <div class="text-muted" style="font-size:12.5px;">${StayNestUI.escapeHtml(v.city)}</div>
+                      </div>
+                      <span class="badge badge-teal font-mono">${StayNestUI.escapeHtml(v.visit_date)}</span>
+                    </div>`).join('')}
+                </div>` : `<p class="text-muted" style="margin:0;">No visit slots scheduled yet. Open any PG details page to book a visit.</p>`}
+            </section>
+          </div>`;
+      }
+
+      renderProfile();
+      window.addEventListener('staynest:shortlistChanged', renderProfile);
+    });
+  </script>
+</body>
+</html>

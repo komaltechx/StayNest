@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="../images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="../images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="../images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="admin-sidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+      <main class="admin-content" id="main-content">
+        <div id="dash-alert" class="alert alert-success d-none" style="margin-bottom:18px;" role="alert"></div>
+
+        <!-- KPI Row -->
+        <section class="grid grid-4" style="margin-bottom:24px;" id="kpi-grid"></section>
+
+        <!-- Generative UI SVG Analytics Row -->
+        <section class="grid grid-2" style="margin-bottom:26px;">
+          <div class="card card-pad">
+            <h2 style="font-size:1.15rem;margin-bottom:6px;">Average Rent by University City</h2>
+            <p class="text-muted" style="font-size:13px;margin-top:0;margin-bottom:14px;">Live distribution across all approved stays</p>
+            <div class="chart-wrap" id="admin-city-chart"></div>
+          </div>
+          <div class="card card-pad">
+            <h2 style="font-size:1.15rem;margin-bottom:6px;">Listing Moderation Breakdown</h2>
+            <p class="text-muted" style="font-size:13px;margin-top:0;margin-bottom:14px;">Approved vs Pending vs Rejected status ratio</p>
+            <div id="admin-status-donut" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;"></div>
+          </div>
+        </section>
+
+        <!-- Pending Verification Queue -->
+        <section class="card">
+          <div class="card-pad flex-between flex-wrap" style="border-bottom:1px solid var(--border-subtle);">
+            <div>
+              <h2 style="font-size:1.2rem;margin:0;">Pending Verification Queue</h2>
+              <p class="text-muted" style="font-size:13px;margin:4px 0 0;">Review new host submissions before publishing live</p>
+            </div>
+            <a href="properties.html" class="btn btn-outline btn-sm">Open Full Directory</a>
+          </div>
+          <div class="table-wrap" id="pending-queue-mount"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = StayNestStore.getCurrentUser();
+      if (!user || user.role !== 'admin') {
+        window.location.href = '../login.html?error=admin_required';
+        return;
+      }
+      StayNestUI.renderAdminSidebar('index.html', 'Overview & Verification Queue');
+
+      function renderDonut(stats) {
+        const total = Math.max(1, stats.totalProperties);
+        const circ = 2 * Math.PI * 52;
+        const appLen = (stats.approvedCount / total) * circ;
+        const penLen = (stats.pendingCount / total) * circ;
+        const rejLen = (stats.rejectedCount / total) * circ;
+
+        document.getElementById('admin-status-donut').innerHTML = `
+          <svg width="150" height="150" viewBox="0 0 140 140" role="img" aria-label="Listing status breakdown chart">
+            <circle cx="70" cy="70" r="52" fill="none" stroke="var(--bg-muted)" stroke-width="18"/>
+            <circle cx="70" cy="70" r="52" fill="none" stroke="var(--status-success)" stroke-width="18"
+              stroke-dasharray="${appLen} ${circ}" transform="rotate(-90 70 70)"/>
+            <circle cx="70" cy="70" r="52" fill="none" stroke="var(--status-warn)" stroke-width="18"
+              stroke-dasharray="${penLen} ${circ}" stroke-dashoffset="${-appLen}" transform="rotate(-90 70 70)"/>
+            <circle cx="70" cy="70" r="52" fill="none" stroke="var(--status-danger)" stroke-width="18"
+              stroke-dasharray="${rejLen} ${circ}" stroke-dashoffset="${-(appLen + penLen)}" transform="rotate(-90 70 70)"/>
+            <text x="70" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink-primary)">${stats.totalProperties}</text>
+            <text x="70" y="84" text-anchor="middle" font-size="11" fill="var(--ink-muted)">Total PGs</text>
+          </svg>
+          <div style="display:grid;gap:10px;font-size:13.5px;">
+            <div><span class="badge badge-success">Approved: ${stats.approvedCount}</span></div>
+            <div><span class="badge badge-warn">Pending: ${stats.pendingCount}</span></div>
+            <div><span class="badge badge-danger">Rejected: ${stats.rejectedCount}</span></div>
+            <div class="text-muted" style="font-size:12.5px;">Room Visit Inquiries: <strong>${stats.inquiryCount}</strong></div>
+          </div>`;
+      }
+
+      function renderDashboard() {
+        const stats = StayNestStore.getStats();
+        const pending = StayNestStore.getProperties({ status: 'pending', sort: 'submitted_desc' });
+
+        document.getElementById('kpi-grid').innerHTML = `
+          <div class="card card-pad">
+            <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Registered Users</div>
+            <div class="font-mono text-teal" style="font-size:2rem;font-weight:800;margin-top:6px;">${stats.totalUsers}</div>
+          </div>
+          <div class="card card-pad">
+            <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Total PG Listings</div>
+            <div class="font-mono" style="font-size:2rem;font-weight:800;margin-top:6px;">${stats.totalProperties}</div>
+          </div>
+          <div class="card card-pad">
+            <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Pending Review</div>
+            <div class="font-mono text-coral" style="font-size:2rem;font-weight:800;margin-top:6px;">${stats.pendingCount}</div>
+          </div>
+          <div class="card card-pad">
+            <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;">Approved Live</div>
+            <div class="font-mono" style="color:var(--status-success);font-size:2rem;font-weight:800;margin-top:6px;">${stats.approvedCount}</div>
+          </div>`;
+
+        StayNestUI.renderCityRentChart('admin-city-chart');
+        renderDonut(stats);
+
+        const queueMount = document.getElementById('pending-queue-mount');
+        if (!pending.length) {
+          queueMount.innerHTML = `<div style="padding:38px;text-align:center;" class="text-muted">All student PG submissions have been reviewed.</div>`;
+          return;
+        }
+        queueMount.innerHTML = `
+          <table class="sn-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>City</th>
+                <th>Submitted By</th>
+                <th>Rent / Mo</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${pending.map((p) => `
+                <tr>
+                  <td>
+                    <strong>${StayNestUI.escapeHtml(p.name)}</strong>
+                    <div class="text-muted" style="font-size:12px;">${StayNestUI.escapeHtml(p.gender)} PG</div>
+                  </td>
+                  <td>${StayNestUI.escapeHtml(p.city)}</td>
+                  <td>
+                    <div>${StayNestUI.escapeHtml(p.owner_name)}</div>
+                    <div class="text-muted" style="font-size:12px;">${StayNestUI.escapeHtml(p.owner_email)}</div>
+                  </td>
+                  <td class="font-mono"><strong>&#8377;${StayNestUI.formatCurrency(p.price)}</strong></td>
+                  <td style="font-size:13px;">${StayNestUI.formatDate(p.submitted_at)}</td>
+                  <td>
+                    <div class="flex gap-2">
+                      <button type="button" class="btn btn-success btn-sm" data-mod="approved" data-pid="${p.id}">Approve</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-mod="rejected" data-pid="${p.id}">Reject</button>
+                    </div>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mod]');
+        if (!btn) return;
+        const pid = Number(btn.dataset.pid);
+        const status = btn.dataset.mod;
+        const res = StayNestStore.updatePropertyStatus(pid, status);
+        if (res.success) {
+          const alert = document.getElementById('dash-alert');
+          alert.className = status === 'approved' ? 'alert alert-success' : 'alert alert-warn';
+          alert.textContent = status === 'approved' ? 'Listing approved and published to public search.' : 'Listing rejected and hidden from public search.';
+          StayNestUI.showToast(status === 'approved' ? 'PG approved!' : 'PG rejected.', status === 'approved' ? 'success' : 'warning');
+          renderDashboard();
+        }
+      });
+
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>

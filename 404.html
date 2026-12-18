@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+  <main id="main-content" class="section">
+    <div class="container">
+      <div class="card card-pad" style="max-width:560px;margin:20px auto;text-align:center;padding:48px 28px;">
+        <img src="images/logo/icon.svg" alt="StayNest" width="60" height="60" style="border-radius:14px;margin:0 auto 14px;box-shadow:var(--shadow-sm);">
+        <div class="font-mono text-teal" style="font-size:3.5rem;font-weight:800;line-height:1;">404</div>
+        <h1 style="margin:12px 0 8px;font-size:1.75rem;">This Page Has Moved</h1>
+        <p class="text-muted" style="margin-bottom:24px;">The PG route or resource you requested is unavailable. Jump back to verified student stays below.</p>
+        <div class="flex gap-3" style="justify-content:center;flex-wrap:wrap;">
+          <a href="index.html" class="btn btn-primary">Return Home</a>
+          <a href="properties.html" class="btn btn-outline">Browse Stays</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StayNestUI.renderNavbar('');
+      StayNestUI.renderFooter();
+    });
+  </script>
+</body>
+</html>

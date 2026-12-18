@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Shortlisted Stays — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+  <main id="main-content" class="section-tight">
+    <div class="container">
+      <div id="portal-tabs-mount"></div>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Personal Shortlist</div>
+          <h1 class="section-title">Saved Student Accommodations</h1>
+          <p class="section-sub">Review your bookmarked PGs side-by-side or remove stays instantly.</p>
+        </div>
+        <span class="badge badge-coral" id="shortlist-badge">0 Saved</span>
+      </div>
+      <div id="interested-root"></div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StayNestUI.renderNavbar('interested.html');
+      StayNestUI.renderFooter();
+
+      const user = StayNestStore.getCurrentUser();
+      if (user) StayNestUI.renderPortalTabs('interested.html');
+
+      function renderShortlist() {
+        const root = document.getElementById('interested-root');
+        const badge = document.getElementById('shortlist-badge');
+        const current = StayNestStore.getCurrentUser();
+        if (!current) {
+          badge.textContent = 'Sign In Required';
+          root.innerHTML = `
+            <div class="card card-pad" style="max-width:540px;margin:24px auto;text-align:center;padding:42px 24px;">
+              <h2>Sign In to Access Your Shortlist</h2>
+              <p class="text-muted" style="margin-bottom:20px;">Save PGs while browsing and compare rents across your favorite picks.</p>
+              <div class="flex gap-3" style="justify-content:center;">
+                <a href="login.html?redirect=interested.html" class="btn btn-primary">Sign In</a>
+                <a href="signup.html" class="btn btn-outline">Create Account</a>
+              </div>
+            </div>`;
+          return;
+        }
+        const saved = StayNestStore.getShortlistedProperties(current.id);
+        badge.textContent = `${saved.length} ${saved.length === 1 ? 'Saved Stay' : 'Saved Stays'}`;
+        if (!saved.length) {
+          root.innerHTML = `
+            <div class="card card-pad" style="max-width:540px;margin:24px auto;text-align:center;padding:42px 24px;">
+              <h2>Your Shortlist Is Empty</h2>
+              <p class="text-muted" style="margin-bottom:20px;">Tap the heart button on any accommodation card to bookmark it here.</p>
+              <a href="properties.html" class="btn btn-primary">Explore Student PGs</a>
+            </div>`;
+          return;
+        }
+        root.innerHTML = `<div class="grid grid-3">${saved.map((p) => StayNestUI.renderPropertyCard(p)).join('')}</div>`;
+      }
+
+      renderShortlist();
+      window.addEventListener('staynest:shortlistChanged', renderShortlist);
+    });
+  </script>
+</body>
+</html>

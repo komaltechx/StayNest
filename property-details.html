@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accommodation Details — StayNest Campus Living</title>
+  <meta name="theme-color" content="#0F172A">
+  <link rel="icon" type="image/svg+xml" href="images/logo/icon.svg">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo/staynest-icon.png">
+  <link rel="apple-touch-icon" href="images/logo/staynest-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="navbar-mount"></div>
+
+  <main id="main-content" class="section-tight">
+    <div class="container" id="details-root"></div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      StayNestUI.renderNavbar('properties.html');
+      StayNestUI.renderFooter();
+
+      const root = document.getElementById('details-root');
+      const params = StayNestUI.getQueryParams();
+      const pid = Number(params.get('id') || 1);
+      const prop = StayNestStore.getPropertyById(pid);
+      const user = StayNestStore.getCurrentUser();
+
+      const canPreview = prop && (prop.status === 'approved' || (user && (user.role === 'admin' || user.id === prop.owner_id)));
+
+      if (!prop || !canPreview) {
+        root.innerHTML = `
+          <div class="card card-pad" style="max-width:560px;margin:48px auto;text-align:center;">
+            <h2>Property Unavailable</h2>
+            <p class="text-muted">This student accommodation does not exist or is currently awaiting moderator approval.</p>
+            <a href="properties.html" class="btn btn-primary">Return to Directory</a>
+          </div>`;
+        return;
+      }
+
+      document.title = `${prop.name} — StayNest Campus Living`;
+
+      const gallery = prop.gallery && prop.gallery.length ? prop.gallery : [{ image_url: prop.image, caption: prop.name }];
+
+      root.innerHTML = `
+        <div style="margin-bottom:18px;font-size:13.5px;" class="text-muted">
+          <a href="index.html">Home</a> / <a href="properties.html">Directory</a> / <a href="properties.html?city=${encodeURIComponent(prop.city)}">${StayNestUI.escapeHtml(prop.city)}</a> / <strong>${StayNestUI.escapeHtml(prop.name)}</strong>
+        </div>
+
+        <div class="details-grid">
+          <div>
+            <div class="gallery-main">
+              <img id="hero-gallery-img" src="${StayNestUI.escapeHtml(gallery[0].image_url)}" alt="${StayNestUI.escapeHtml(gallery[0].caption)}" onerror="this.onerror=null;this.src='images/properties/property-01-main.jpg';">
+            </div>
+            <div class="text-muted" id="hero-gallery-caption" style="font-size:13px;margin-top:8px;">${StayNestUI.escapeHtml(gallery[0].caption)}</div>
+
+            <div class="gallery-thumbs">
+              ${gallery.map((g, i) => `
+                <button type="button" class="gallery-thumb ${i === 0 ? 'active' : ''}" data-src="${StayNestUI.escapeHtml(g.image_url)}" data-cap="${StayNestUI.escapeHtml(g.caption)}" aria-label="View photo: ${StayNestUI.escapeHtml(g.caption)}">
+                  <img src="${StayNestUI.escapeHtml(g.image_url)}" alt="${StayNestUI.escapeHtml(g.caption)}">
+                </button>`).join('')}
+            </div>
+
+            <div class="card card-pad" style="margin-top:24px;">
+              <div class="flex-between flex-wrap" style="margin-bottom:12px;">
+                <div>
+                  <div class="flex gap-2" style="margin-bottom:8px;">
+                    <span class="badge badge-teal">${StayNestUI.escapeHtml(prop.gender)} PG</span>
+                    <span class="badge badge-neutral">${StayNestIcons.svg('star', 13)} ${prop.rating ? prop.rating.toFixed(1) : 'New Listing'}</span>
+                    ${prop.status !== 'approved' ? `<span class="badge badge-warn">${StayNestUI.escapeHtml(prop.status.toUpperCase())}</span>` : ''}
+                  </div>
+                  <h1 style="font-size:1.8rem;margin:0;">${StayNestUI.escapeHtml(prop.name)}</h1>
+                  <p class="text-muted" style="margin:6px 0 0;">${StayNestIcons.svg('mapPin', 15)} ${StayNestUI.escapeHtml(prop.address)}</p>
+                </div>
+              </div>
+
+              <h2 style="font-size:1.15rem;margin-top:20px;margin-bottom:8px;">About This Accommodation</h2>
+              <p class="text-secondary" style="margin-top:0;">${StayNestUI.escapeHtml(prop.description)}</p>
+
+              <h2 style="font-size:1.15rem;margin-top:24px;margin-bottom:12px;">Included Student Amenities</h2>
+              <div class="grid grid-2" style="gap:10px;">
+                ${(prop.amenities || []).map((am) => `
+                  <div class="pg-amenity-tag" style="padding:10px 14px;font-size:13.5px;border-radius:12px;">
+                    ${StayNestIcons.svg(am.icon, 16)} <span>${StayNestUI.escapeHtml(am.name)}</span>
+                  </div>`).join('')}
+              </div>
+
+              <h2 style="font-size:1.15rem;margin-top:24px;margin-bottom:10px;">House Policies &amp; Transparency</h2>
+              <ul style="margin:0;padding-left:20px;color:var(--ink-secondary);display:grid;gap:6px;font-size:14px;">
+                <li>Zero brokerage fee charged to students during booking or room visit.</li>
+                <li>Refundable security deposit equal to 1 month rent; lock-in period of 3 months.</li>
+                <li>Quiet study hours observed after 10:30 PM; visitor sign-in at reception desk.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Sticky Sidebar: Pricing Estimator + Shortlist + Visit Scheduling -->
+          <aside style="display:grid;gap:20px;">
+            <div class="card card-pad">
+              <div class="text-muted" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Monthly Per-Bed Rent</div>
+              <div class="font-mono" style="font-size:2.1rem;font-weight:800;margin:4px 0 12px;">
+                &#8377;${StayNestUI.formatCurrency(prop.price)} <span style="font-size:14px;font-family:var(--font-body);font-weight:500;" class="text-muted">/ month</span>
+              </div>
+
+              <div style="background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:12px;padding:14px;margin-bottom:16px;">
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Monthly Cost Estimator</div>
+                <label class="flex-between" style="font-size:13px;margin-bottom:8px;cursor:pointer;">
+                  <span>Include Laundry + Utilities (+&#8377;750)</span>
+                  <input type="checkbox" id="calc-utils" checked>
+                </label>
+                <label class="flex-between" style="font-size:13px;margin-bottom:10px;cursor:pointer;">
+                  <span>Include Refundable Deposit (1st Month)</span>
+                  <input type="checkbox" id="calc-deposit">
+                </label>
+                <div class="flex-between" style="padding-top:10px;border-top:1px dashed var(--border-strong);font-weight:800;">
+                  <span>Estimated Total</span>
+                  <span class="font-mono text-teal" id="calc-total">&#8377;${StayNestUI.formatCurrency(prop.price + 750)}</span>
+                </div>
+              </div>
+
+              <div style="display:grid;gap:10px;">
+                <button type="button"
+                  id="btn-details-interest"
+                  class="${prop.is_interested ? 'btn btn-danger btn-interest' : 'btn btn-outline btn-interest'}"
+                  data-property-id="${prop.id}">
+                  ${StayNestIcons.svg(prop.is_interested ? 'heartFill' : 'heart', 17)}
+                  <span>${prop.is_interested ? 'Shortlisted in Your List' : 'Save to Shortlist'}</span>
+                </button>
+                <a href="properties.html" class="btn btn-ghost">Back to Listings</a>
+              </div>
+            </div>
+
+            <div class="card card-pad">
+              <h2 style="font-size:1.15rem;margin-bottom:6px;">Schedule a Room Inspection</h2>
+              <p class="text-muted" style="font-size:13px;margin-top:0;margin-bottom:14px;">Book a direct no-broker visit slot with the PG warden/host.</p>
+              <div id="visit-alert" class="alert d-none" style="margin-bottom:12px;"></div>
+              <form id="visit-form" style="display:grid;gap:12px;">
+                <div>
+                  <label for="v-name" class="form-label">Student Name</label>
+                  <input type="text" id="v-name" class="form-control" value="${user ? StayNestUI.escapeHtml(user.name) : ''}" required placeholder="Your full name">
+                </div>
+                <div>
+                  <label for="v-phone" class="form-label">10-Digit Mobile</label>
+                  <input type="tel" id="v-phone" class="form-control" value="${user ? StayNestUI.escapeHtml(user.phone) : ''}" required placeholder="e.g. 9876501234">
+                </div>
+                <div>
+                  <label for="v-date" class="form-label">Preferred Visit Date</label>
+                  <input type="date" id="v-date" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Confirm Visit Request</button>
+              </form>
+            </div>
+          </aside>
+        </div>
+
+        <section style="margin-top:48px;">
+          <h2 style="font-size:1.45rem;margin-bottom:18px;">Similar Stays in ${StayNestUI.escapeHtml(prop.city)}</h2>
+          <div class="grid grid-3" id="similar-grid"></div>
+        </section>`;
+
+      // Gallery switching
+      document.querySelectorAll('.gallery-thumb').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('hero-gallery-img').src = btn.dataset.src;
+          document.getElementById('hero-gallery-caption').textContent = btn.dataset.cap;
+          document.querySelectorAll('.gallery-thumb').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      // Living Cost Estimator
+      const calcUtils = document.getElementById('calc-utils');
+      const calcDeposit = document.getElementById('calc-deposit');
+      const calcTotal = document.getElementById('calc-total');
+      function updateEstimate() {
+        const total = Number(prop.price) + (calcUtils.checked ? 750 : 0) + (calcDeposit.checked ? Number(prop.price) : 0);
+        calcTotal.textContent = `₹${StayNestUI.formatCurrency(total)}`;
+      }
+      calcUtils.addEventListener('change', updateEstimate);
+      calcDeposit.addEventListener('change', updateEstimate);
+
+      // Default Visit Date tomorrow
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      document.getElementById('v-date').value = tomorrow;
+
+      document.getElementById('visit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = StayNestStore.bookVisit({
+          property_id: prop.id,
+          visitor_name: document.getElementById('v-name').value,
+          phone: document.getElementById('v-phone').value,
+          visit_date: document.getElementById('v-date').value
+        });
+        const box = document.getElementById('visit-alert');
+        if (!res.success) {
+          box.className = 'alert alert-danger';
+          box.innerHTML = StayNestUI.escapeHtml(res.errors.join(' '));
+          return;
+        }
+        box.className = 'alert alert-success';
+        box.innerHTML = `Visit scheduled for ${StayNestUI.escapeHtml(res.inquiry.visit_date)}. Zero brokerage applies.`;
+        StayNestUI.showToast('Room inspection scheduled!');
+      });
+
+      // Similar Stays
+      const similar = StayNestStore.getProperties({ status: 'approved', city: prop.city })
+        .filter((p) => p.id !== prop.id)
+        .slice(0, 3);
+      document.getElementById('similar-grid').innerHTML = similar.length
+        ? similar.map((s) => StayNestUI.renderPropertyCard(s)).join('')
+        : '<p class="text-muted">No other verified listings currently available in this city.</p>';
+    });
+  </script>
+</body>
+</html>
